@@ -5,3 +5,7 @@ __pycache__/
 
 data/*.db
 data/*.csv
+
+# Local logs and backup files
+*.log
+src/*.before-redesign

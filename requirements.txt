@@ -2,5 +2,5 @@ requests
 python-dotenv
 pandas
 psycopg2-binary
-streamlit
-
+fastapi
+uvicorn[standard]

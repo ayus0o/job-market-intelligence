@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB MARKET INTELLIGENCE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3"></script>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-symbol">[JMI]</span>
+            <span>JOB MARKET INTELLIGENCE</span>
+        </div>
+        <div class="system-status">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="intro">
+            <div>
+                <p class="eyebrow">UNITED STATES // LABOR MARKET ANALYSIS</p>
+                <h1>TECHNICAL <span>LANDSCAPE</span></h1>
+                <p class="subtitle">Real-time intelligence from technology job listings.</p>
+            </div>
+            <div class="timestamp">DATA SOURCE: ADZUNA</div>
+        </section>
+
+        <section class="metrics" id="metrics">
+            <article class="metric-card">
+                <p>TOTAL JOB LISTINGS</p>
+                <h2 id="total-jobs">---</h2>
+            </article>
+            <article class="metric-card">
+                <p>STATES COVERED</p>
+                <h2 id="states-covered">---</h2>
+            </article>
+            <article class="metric-card">
+                <p>TOP SKILL</p>
+                <h2 id="top-skill">---</h2>
+            </article>
+            <article class="metric-card">
+                <p>TOP SKILL FREQUENCY</p>
+                <h2 id="top-percentage">---</h2>
+            </article>
+        </section>
+
+        <section class="main-grid">
+
+            <article class="panel map-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">01 / GEOGRAPHIC DISTRIBUTION</p>
+                        <h2>UNITED STATES MAP</h2>
+                    </div>
+                    <span class="panel-tag">INTERACTIVE</span>
+                </div>
+
+                <div id="map-container">
+                    <div id="map-loading">INITIALIZING MAP...</div>
+                    <svg id="us-map"></svg>
+                </div>
+
+                <div class="map-legend">
+                    <span><i></i> JOB LISTINGS AVAILABLE</span>
+                    <span>HOVER TO INSPECT / CLICK TO PIN</span>
+                </div>
+            </article>
+
+            <aside class="panel state-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">02 / STATE INTELLIGENCE</p>
+                        <h2 id="selected-state">NATIONAL OVERVIEW</h2>
+                    </div>
+                    <span class="panel-tag">LIVE DATA</span>
+                </div>
+
+                <div id="state-content">
+                    <p class="placeholder">
+                        SELECT A STATE ON THE MAP TO ACCESS ITS DATA.
+                    </p>
+                </div>
+            </aside>
+
+        </section>
+
+        <section class="panel skills-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">03 / TECHNOLOGY DEMAND</p>
+                    <h2>MOST REQUESTED SKILLS</h2>
+                </div>
+                <span class="panel-tag">TOP 10</span>
+            </div>
+            <div id="skills-list"></div>
+        </section>
+
+        <footer>
+            <span>JOB MARKET INTELLIGENCE // VERSION 1.0</span>
+            <span>POWERED BY ADZUNA API</span>
+        </footer>
+
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

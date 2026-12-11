@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body { margin:0; padding:0; background:#030603; color:#C5FFC0; overflow:hidden; }
+    #root { width:100%; min-height:500px; background:#030603; }
+    #map { width:100%; height:100%; display:block; }
+    .state { fill:#030603; stroke:#267A20; stroke-width:1.15; vector-effect:non-scaling-stroke;
+      transition:fill 100ms ease, stroke 100ms ease, filter 100ms ease; cursor:pointer; }
+    .state:hover { fill:#39FF14; stroke:#B7FF00; stroke-width:1.7; filter:drop-shadow(0 0 5px #39FF14); }
+    .state.pinned { fill:#174D12; stroke:#39FF14; stroke-width:1.8; filter:drop-shadow(0 0 4px rgba(57,255,20,.65)); }
+    .state.pinned:hover { fill:#B7FF00; stroke:#E0FF9B; }
+    .tooltip { position:absolute; display:none; pointer-events:none; z-index:5; background:#080D08;
+      border:1px solid #39FF14; color:#C5FFC0; padding:7px 9px; font:11px 'Courier New',monospace;
+      box-shadow:0 0 12px rgba(57,255,20,.25); white-space:nowrap; }
+    .error { padding:24px 10px; color:#78A873; font:12px 'Courier New',monospace; border:1px solid #267A20; }
+  </style>
+</head>
+<body>
+  <div id="root"><div class="error">&gt; INITIALIZING GEOGRAPHIC SUBSYSTEM...</div></div>
+  <div id="tooltip" class="tooltip"></div>
+  <script src="https://unpkg.com/streamlit-component-lib@1.4.0/dist/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script>
+    const GEOJSON_URL = 'https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json';
+    const root = document.getElementById('root');
+    const tooltip = document.getElementById('tooltip');
+    let geojson = null;
+    let args = {};
+    let eventId = 0;
+    let activeHover = '';
+    let resizeObserver = null;
+    let lastRenderKey = "";
+
+    function send(type, state) {
+      eventId += 1;
+      window.Streamlit.setComponentValue({event: type, state: state || '', event_id: eventId});
+    }
+
+    function stateRecord(name) {
+      return (args.state_data || {})[name] || {jobs: 0, total: 0, percentage: 0};
+    }
+
+    function draw() {
+      if (!geojson || !window.d3) return;
+      const width = Math.max(320, root.clientWidth || 760);
+      const height = Number(args.height || 545);
+      root.innerHTML = '';
+      root.style.height = height + 'px';
+      const svg = d3.select(root).append('svg').attr('id','map').attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('preserveAspectRatio','xMidYMid meet');
+      const features = geojson.features.filter(f => f.properties && f.properties.name);
+      const collection = {type:'FeatureCollection', features};
+      const projection = d3.geoAlbersUsa().fitSize([width - 18, height - 18], collection);
+      const path = d3.geoPath(projection);
+      const pinned = args.pinned_state || '';
+
+      svg.append('g').selectAll('path').data(features).join('path')
+        .attr('class', d => 'state' + (d.properties.name === pinned ? ' pinned' : ''))
+        .attr('d', path)
+        .on('mouseenter', function(event, d) {
+          const name = d.properties.name;
+          activeHover = name;
+          const info = stateRecord(name);
+          d3.select(this).raise();
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `<b style="color:#39FF14">${name.toUpperCase()}</b><br>${Number(info.jobs || 0).toLocaleString()} ${args.map_layer === 'skill' ? 'MATCHING JOBS' : 'POSTINGS'}<br>${Number(info.total || 0).toLocaleString()} TOTAL IN STATE`;
+          send('hover', name);
+        })
+        .on('mousemove', function(event) {
+          const rect = root.getBoundingClientRect();
+          tooltip.style.left = Math.min(event.clientX - rect.left + 14, rect.width - 190) + 'px';
+          tooltip.style.top = Math.max(4, event.clientY - rect.top - 12) + 'px';
+        })
+        .on('mouseleave', function() {
+          tooltip.style.display = 'none';
+          if (activeHover) { activeHover = ''; send('leave', ''); }
+        })
+        .on('click', function(event, d) {
+          event.stopPropagation();
+          const name = d.properties.name;
+          args.pinned_state = name;
+          svg.selectAll('.state').classed('pinned', f => f.properties.name === name);
+          send('click', name);
+        });
+
+      svg.append('text').attr('x', 10).attr('y', height - 7).attr('fill', '#267A20')
+        .attr('font-family', 'Courier New, monospace').attr('font-size', 9)
+        .text('US STATES // INTERACTIVE GEOGRAPHIC INDEX');
+    }
+
+    async function initialize() {
+      try {
+        const response = await fetch(GEOJSON_URL, {cache:'force-cache'});
+        if (!response.ok) throw new Error('GeoJSON request failed: ' + response.status);
+        geojson = await response.json();
+        lastRenderKey = JSON.stringify([args.state_data, args.map_layer, args.pinned_state, args.height]);
+        draw();
+      } catch (error) {
+        root.innerHTML = '<div class="error">&gt; MAP DATA UNAVAILABLE<br>&gt; Check browser internet access and reload this dashboard.</div>';
+      }
+    }
+
+    window.addEventListener('load', () => {
+      window.Streamlit.setComponentReady();
+      window.Streamlit.setFrameHeight(Number(args.height || 545));
+      window.Streamlit.events.addEventListener(window.Streamlit.RENDER_EVENT, event => {
+        args = event.detail.args || {};
+        window.Streamlit.setFrameHeight(Number(args.height || 545));
+        const renderKey = JSON.stringify([args.state_data, args.map_layer, args.pinned_state, args.height]);
+        if (geojson && renderKey !== lastRenderKey) { lastRenderKey = renderKey; draw(); }
+      });
+      resizeObserver = new ResizeObserver(() => { if (geojson) draw(); });
+      resizeObserver.observe(root);
+      initialize();
+    });
+  </script>
+</body>
+</html>

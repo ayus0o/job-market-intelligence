@@ -1,0 +1,363 @@
+
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+:root {
+    --bg: #050805;
+    --panel: #080d08;
+    --green: #8cff78;
+    --green-bright: #b4ffa6;
+    --green-dim: #416b3b;
+    --text: #b5c9ae;
+    --muted: #788c70;
+    --border: #263b24;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'VT323', 'Courier New', monospace;
+    font-size: 20px;
+    min-height: 100vh;
+    position: relative;
+    text-shadow: 0 0 2px rgba(140, 255, 120, 0.22);
+}
+
+/* Subtle CRT scanlines */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(180, 255, 160, 0.025) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+    opacity: 0.45;
+}
+
+.topbar {
+    min-height: 58px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 4%;
+    background: #080b08;
+}
+
+.brand {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+.brand-symbol {
+    color: var(--green);
+    font-weight: normal;
+}
+
+.system-status {
+    color: var(--green);
+    font-size: 19px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 4px rgba(140, 255, 120, 0.35);
+}
+
+.dashboard {
+    max-width: 1600px;
+    margin: auto;
+    padding: 30px 4%;
+}
+
+.intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    color: var(--green-dim);
+    font-size: 19px;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+h1, h2 {
+    font-family: 'VT323', 'Courier New', monospace;
+    font-weight: normal;
+}
+
+h1 {
+    font-size: clamp(38px, 5vw, 54px);
+    letter-spacing: 1px;
+    color: var(--green-bright);
+}
+
+h1 span {
+    color: var(--green);
+    text-shadow: 0 0 3px rgba(140, 255, 120, 0.3);
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 19px;
+}
+
+.timestamp {
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.metric-card, .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.metric-card {
+    padding: 17px;
+    min-height: 100px;
+}
+
+.metric-card p {
+    color: var(--muted);
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.metric-card h2 {
+    margin-top: 8px;
+    font-size: 34px;
+    color: var(--green);
+    text-shadow: 0 0 3px rgba(140, 255, 120, 0.25);
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.panel {
+    padding: 19px;
+    min-width: 0;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 13px;
+}
+
+.panel-heading h2 {
+    font-size: 25px;
+    letter-spacing: 1px;
+    color: var(--green-bright);
+}
+
+.panel-tag {
+    color: var(--green);
+    border: 1px solid var(--green-dim);
+    padding: 3px 7px;
+    font-size: 16px;
+}
+
+#map-container {
+    position: relative;
+    min-height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#us-map {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+#map-loading {
+    color: var(--green);
+    position: absolute;
+    font-size: 19px;
+}
+
+.map-legend {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.map-legend i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    margin-right: 6px;
+}
+
+.placeholder {
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.7;
+    padding: 25px 5px;
+}
+
+.state-stat {
+    border-bottom: 1px solid var(--border);
+    padding: 15px 0;
+}
+
+.state-stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.state-stat strong {
+    font-size: 30px;
+    font-weight: normal;
+    color: var(--green);
+}
+
+.skills-panel {
+    margin-bottom: 22px;
+}
+
+.skill-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 65px;
+    align-items: center;
+    gap: 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid #172317;
+    font-size: 19px;
+}
+
+.skill-bar {
+    height: 6px;
+    background: #172117;
+}
+
+.skill-bar-fill {
+    height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 3px rgba(140, 255, 120, 0.25);
+}
+
+.skill-value {
+    color: var(--green);
+    text-align: right;
+}
+
+.map-tooltip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    background: #050805;
+    border: 1px solid var(--green-dim);
+    color: var(--text);
+    padding: 8px 11px;
+    font-size: 17px;
+    line-height: 1.35;
+}
+
+.map-tooltip strong {
+    color: var(--green-bright);
+    font-weight: normal;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 14px 0;
+}
+
+@media (max-width: 850px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .intro {
+        align-items: start;
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard {
+        padding: 22px 4%;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .metric-card {
+        padding: 12px;
+    }
+
+    .metric-card h2 {
+        font-size: 28px;
+    }
+
+    .panel {
+        padding: 13px;
+    }
+
+    #map-container {
+        min-height: 250px;
+    }
+
+    .skill-row {
+        grid-template-columns: 85px 1fr 45px;
+        gap: 8px;
+        font-size: 17px;
+    }
+}

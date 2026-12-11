@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16
+    container_name: jobmarket_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pipeline:
+    build: .
+    container_name: jobmarket_pipeline
+    restart: "no"
+    env_file:
+      - .env
+    volumes:
+      - dashboard_data:/app/data
+    command: >
+      sh -c "python src/database.py &&
+             python src/run_pipeline.py"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    container_name: jobmarket_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - dashboard_data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    image: nginx:alpine
+    container_name: jobmarket_frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+volumes:
+  postgres_data:
+  dashboard_data:
